@@ -25,6 +25,8 @@
       --blue-dim: rgba(59, 130, 246, 0.15);
       --purple: #8b5cf6;
       --purple-dim: rgba(139, 92, 246, 0.15);
+      --gum: #06b6d4;
+      --gum-dim: rgba(6, 182, 212, 0.15);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -44,13 +46,13 @@
     .btn-accent { background: var(--accent); border-color: var(--accent); color: white; }
     .btn-warning { background: var(--warning); border-color: var(--warning); color: #111; }
     .btn-blue { background: var(--blue); border-color: var(--blue); color: white; }
-    .btn-block { display: block; width: 100%; }
+    .btn-gum { background: #0891b2; border-color: #06b6d4; color: white; }
 
-    /* Stats Grid */
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px 10px; text-align: center; }
-    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--text); }
-    .stat-lbl { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+    /* Stats Grid: 4 columns */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 0.65rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
 
     /* SOS / Breathing Engine */
     .sos-banner { background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(16, 185, 129, 0.08)); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 14px; padding: 16px; margin-bottom: 14px; text-align: center; }
@@ -70,12 +72,16 @@
     .tag-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
     .tag-btn.home.active { background: var(--purple); border-color: var(--purple); }
 
+    /* Action Buttons: 3 column row */
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+
     /* Log History */
     .log-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1f2937; font-size: 0.82rem; }
     .log-item:last-child { border-bottom: none; }
-    .log-pill { font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+    .log-pill { font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
     .log-pill.slip { background: var(--danger-dim); color: #fca5a5; }
     .log-pill.resisted { background: var(--accent-dim); color: #86efac; }
+    .log-pill.gum { background: var(--gum-dim); color: #67e8f9; }
     .log-meta { display: flex; flex-direction: column; gap: 2px; }
     .log-tag { font-size: 0.72rem; color: var(--text-muted); }
 
@@ -99,7 +105,7 @@
     <button class="btn" style="padding: 4px 10px; font-size: 0.75rem;" onclick="openBackupModal()">Sync / Data</button>
   </header>
 
-  <!-- TAB 1: PROTOCOL & SOS -->
+  <!-- TAB 1: TRACKER & SOS -->
   <section id="tab-tracker" class="tab-view active">
     <div class="stats-grid">
       <div class="stat-box">
@@ -107,12 +113,16 @@
         <div class="stat-lbl">Clean Days</div>
       </div>
       <div class="stat-box">
+        <div class="stat-val" style="color: #67e8f9;" id="gumCount">0</div>
+        <div class="stat-lbl">Gum (2mg)</div>
+      </div>
+      <div class="stat-box">
         <div class="stat-val" id="resistedCount">0</div>
         <div class="stat-lbl">Resisted</div>
       </div>
       <div class="stat-box">
         <div class="stat-val" style="color: #fca5a5;" id="slipCount">0</div>
-        <div class="stat-lbl">Vape Hits</div>
+        <div class="stat-lbl">Vape Slips</div>
       </div>
     </div>
 
@@ -131,7 +141,7 @@
       </div>
     </div>
 
-    <!-- Quick Logging with Date & Home Behaviors -->
+    <!-- Quick Logging with Date, Environment, and Gum Action -->
     <div class="card">
       <h2>📝 Event Logger (Past or Live)</h2>
       
@@ -171,9 +181,10 @@
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
-        <button class="btn btn-accent" onclick="recordEvent('resisted')">🛡️ Resisted Urge</button>
-        <button class="btn btn-danger" onclick="recordEvent('slip')">⚠️ Had Puffs (Slip)</button>
+      <div class="action-grid">
+        <button class="btn btn-accent" onclick="recordEvent('resisted')">🛡️ Resisted</button>
+        <button class="btn btn-gum" onclick="recordEvent('gum')">🍬 2mg Gum</button>
+        <button class="btn btn-danger" onclick="recordEvent('slip')">⚠️ Vape Slip</button>
       </div>
     </div>
 
@@ -189,42 +200,43 @@
     </div>
   </section>
 
-  <!-- TAB 2: OFFICE & HOME STRATEGY PLAYBOOK -->
+  <!-- TAB 2: PLAYBOOK -->
   <section id="tab-playbook" class="tab-view">
     <div class="card">
-      <h2 style="color: #c4b5fd;">🏠 Home & Weekend Defense Protocol</h2>
-      <div style="font-size: 0.82rem; line-height: 1.5; color: #e2e8f0; display: flex; flex-direction: column; gap: 10px;">
+      <h2 style="color: #67e8f9;">🍬 Nicorette 2mg Gum Protocol</h2>
+      <div style="font-size: 0.82rem; line-height: 1.5; color: #e2e8f0; display: flex; flex-direction: column; gap: 8px;">
         <div>
-          <strong style="color: var(--accent);">The Post-Gym Reflex:</strong> After working out, your nervous system is in an open dopamine window. Do not reward physical training with synthetic lung irritation. Have a 500ml ice-cold water bottle and high-protein meal ready immediately upon returning home.
+          <strong style="color: #67e8f9;">Chew & Park Technique:</strong> Chew slowly until you feel the peppery mint tingle (~5–10 chews), then park it between gum and cheek for ~1 minute. Repeat over 25–30 minutes. Do not chew constantly like regular gum (swallowing releases it to the stomach, causing hiccups and throat irritation).
         </div>
         <div>
-          <strong style="color: #38bdf8;">The "Hourly Outdoor Pacing" Loop:</strong> When working on personal projects, the brain craves cognitive disengagement every 50–60 minutes.
-          <ul style="margin-left: 18px; margin-top: 4px; color: var(--text-muted);">
-            <li>Go outside on the balcony or street without taking anything in your pockets.</li>
-            <li>Take 5 deep nasal physiological sighs (double inhale, long slow exhale).</li>
-            <li>Pop strong sugar-free menthol gum or a slice of fresh raw ginger for the physical oral kick.</li>
-          </ul>
+          <strong style="color: var(--accent);">Target Intake:</strong> 6 to 10 pieces/day ceiling (12–20mg total). Using a piece is a clinical step-down action, not a relapse; your clean streak stays protected.
         </div>
         <div>
-          <strong style="color: #fca5a5;">Clear Device Friction:</strong> Never leave a vape on your personal workstation or near the exit door. If you must have friction, lock it out of sight.
+          <strong style="color: #f59e0b;">Drink Window:</strong> Avoid coffee, tea, acidic drinks, or soda 15 minutes before or during chewing, as acidity impairs mucosal absorption.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="color: #c4b5fd;">🏠 Home & Weekend Defense</h2>
+      <div style="font-size: 0.82rem; line-height: 1.5; color: #e2e8f0; display: flex; flex-direction: column; gap: 8px;">
+        <div>
+          <strong style="color: var(--accent);">Post-Gym Dopamine Transition:</strong> Have a 500ml ice-cold water bottle ready to counteract the post-workout drop instead of heading outside.
+        </div>
+        <div>
+          <strong style="color: #38bdf8;">Hourly Pacing:</strong> If stepping outside for fresh air between focus blocks, leave pockets empty and pop a piece of 2mg gum or menthol gum before going.
         </div>
       </div>
     </div>
 
     <div class="card">
       <h2 style="color: #93c5fd;">🏢 5-Day Banking Floor Defense</h2>
-      <div style="font-size: 0.82rem; line-height: 1.5; color: #e2e8f0; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-size: 0.82rem; line-height: 1.5; color: #e2e8f0; display: flex; flex-direction: column; gap: 8px;">
         <div>
-          <strong style="color: var(--accent);">Boredom Pivot:</strong> Open a browser tab with market tickers, read a technical whitepaper, or stand up to refill cold water instead of lingering in your chair.
+          <strong style="color: #f59e0b;">Social Decline:</strong> "Catch you on the next one, powering through this file right now."
         </div>
         <div>
-          <strong style="color: #f59e0b;">Smoking Group Refusal Script:</strong> When colleagues invite you outside for a vape break:
-          <blockquote style="margin: 6px 0; padding: 6px 10px; background: #162032; border-left: 3px solid var(--blue); font-style: italic; color: #cbd5e1;">
-            "Catch you on the next one, powering through this file right now."
-          </blockquote>
-        </div>
-        <div>
-          <strong style="color: #38bdf8;">Sensory Desk Replacement:</strong> Keep high-strength Fisherman's Friend lozenges or cinnamon gum in your desk drawer. The trigeminal sting matches the throat sensation.
+          <strong style="color: var(--accent);">Desk Storage:</strong> Keep the blister pack in your laptop bag or desk drawer—readily accessible for an acute urge so you do not follow colleagues downstairs.
         </div>
       </div>
     </div>
@@ -244,10 +256,8 @@
 </nav>
 
 <script>
-  // State Initialization
   const defaultState = {
     logs: [],
-    lastCleanDate: new Date().toISOString().split('T')[0],
     streak: 0
   };
 
@@ -257,9 +267,7 @@
   let sosTimeLeft = 180;
   let breathPhaseTimer = null;
 
-  // Initialize
   document.addEventListener('DOMContentLoaded', () => {
-    // Set default date input to today
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('eventDate').value = today;
     document.getElementById('eventDate').max = today;
@@ -298,7 +306,6 @@
       activeTag = 'Boredom at Bank Desk';
     }
 
-    // Reset active buttons visually
     document.querySelectorAll('.tag-btn').forEach(btn => btn.classList.remove('active'));
   }
 
@@ -314,7 +321,7 @@
 
     const newEntry = {
       id: Date.now(),
-      type: type, // 'resisted' or 'slip'
+      type: type, // 'resisted', 'gum', or 'slip'
       date: chosenDate,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       environment: env,
@@ -322,20 +329,19 @@
     };
 
     appState.logs.unshift(newEntry);
-
-    // Calculate streak
-    recomputeStats();
     saveState();
   }
 
   function recomputeStats() {
     const slips = appState.logs.filter(l => l.type === 'slip');
     const resisted = appState.logs.filter(l => l.type === 'resisted');
+    const gums = appState.logs.filter(l => l.type === 'gum');
 
     document.getElementById('slipCount').textContent = slips.length;
     document.getElementById('resistedCount').textContent = resisted.length;
+    document.getElementById('gumCount').textContent = gums.length;
 
-    // Check last slip date for streak calculation
+    // Clean streak measures absence of vape slips (using 2mg gum does not break clean days)
     if (slips.length === 0) {
       document.getElementById('streakDays').textContent = '5+';
     } else {
@@ -349,7 +355,6 @@
   function updateUI() {
     recomputeStats();
 
-    // Render Logs
     const logList = document.getElementById('logList');
     document.getElementById('historyCount').textContent = `${appState.logs.length} logged`;
 
@@ -358,15 +363,28 @@
       return;
     }
 
-    logList.innerHTML = appState.logs.slice(0, 10).map(item => `
-      <div class="log-item">
-        <div class="log-meta">
-          <span style="font-weight: 700; color: #f1f5f9;">${item.tag}</span>
-          <span class="log-tag">${item.date} • ${item.time} (${item.environment === 'home' ? '🏠 Home' : '🏢 Bank'})</span>
+    logList.innerHTML = appState.logs.slice(0, 12).map(item => {
+      let badgeLabel = 'Resisted';
+      let badgeClass = 'resisted';
+
+      if (item.type === 'slip') {
+        badgeLabel = 'Vape Slip';
+        badgeClass = 'slip';
+      } else if (item.type === 'gum') {
+        badgeLabel = '2mg Gum';
+        badgeClass = 'gum';
+      }
+
+      return `
+        <div class="log-item">
+          <div class="log-meta">
+            <span style="font-weight: 700; color: #f1f5f9;">${item.tag}</span>
+            <span class="log-tag">${item.date} • ${item.time} (${item.environment === 'home' ? '🏠 Home' : '🏢 Bank'})</span>
+          </div>
+          <span class="log-pill ${badgeClass}">${badgeLabel}</span>
         </div>
-        <span class="log-pill ${item.type}">${item.type === 'resisted' ? 'Resisted' : 'Vape Slip'}</span>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   // 3-Minute Breathing SOS Engine
@@ -397,7 +415,7 @@
         document.getElementById('breathCircle').className = 'breath-circle';
         document.getElementById('breathCircle').textContent = 'Clear';
         recordEvent('resisted');
-        alert("3 minutes complete! The acute neurochemical craving window has passed.");
+        alert("3 minutes complete! The acute craving window has passed.");
         resetSOS();
       }
     }, 1000);
@@ -408,21 +426,18 @@
     const cue = document.getElementById('breathCue');
 
     const cycle = () => {
-      // Inhale 4s
       circle.className = 'breath-circle inhale';
       circle.textContent = 'Inhale';
       cue.textContent = 'Breathe in slowly through the nose (4s)...';
 
       setTimeout(() => {
         if (!sosTimer) return;
-        // Hold 4s
         circle.className = 'breath-circle hold';
         circle.textContent = 'Hold';
         cue.textContent = 'Hold breath, relaxing shoulders (4s)...';
 
         setTimeout(() => {
           if (!sosTimer) return;
-          // Exhale 4s
           circle.className = 'breath-circle exhale';
           circle.textContent = 'Exhale';
           cue.textContent = 'Slow mouth release, lowering heart rate (4s)...';
@@ -447,13 +462,12 @@
     document.getElementById('breathCue').textContent = 'Tap start when craving hits';
   }
 
-  // Backup / Restore Modal Helper
   function openBackupModal() {
     const action = prompt("Type 'export' to copy all your data, or 'import' to paste saved data:");
     if (action === 'export') {
       const dataStr = JSON.stringify(appState);
       navigator.clipboard.writeText(dataStr).then(() => {
-        alert("Saved! Data copied to your clipboard. Paste it into your Notes app for backup.");
+        alert("Data copied to clipboard! Paste it into Notes to back up.");
       });
     } else if (action === 'import') {
       const dataStr = prompt("Paste your exported JSON data string here:");
