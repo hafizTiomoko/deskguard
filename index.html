@@ -1,918 +1,473 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeskGuard // Office Nicotine & Craving Protocol</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#f0fdf4',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-            },
-            slate: {
-              850: '#172033',
-              900: '#0f172a',
-              950: '#080d1a',
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
-          }
-        }
-      }
-    }
-  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DeskGuard // Nicotine Habit Protocol</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DeskGuard">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22 width=%22100%22 height=%22100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
   <style>
-    /* Custom breathing pulse animations */
-    @keyframes breatheExpand {
-      0%, 100% { transform: scale(0.92); opacity: 0.7; }
-      50% { transform: scale(1.15); opacity: 1; }
+    :root {
+      --bg: #090d16;
+      --card-bg: #111827;
+      --card-border: #1f2937;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.15);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.15);
+      --warning: #f59e0b;
+      --warning-dim: rgba(245, 158, 11, 0.15);
+      --blue: #3b82f6;
+      --blue-dim: rgba(59, 130, 246, 0.15);
+      --purple: #8b5cf6;
+      --purple-dim: rgba(139, 92, 246, 0.15);
     }
-    .animate-breathe {
-      animation: breatheExpand 8s ease-in-out infinite;
-    }
-    /* Subtle custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 90px; }
+    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-top: 4px; }
+    .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .badge { background: #1e293b; color: #38bdf8; font-size: 0.7rem; font-weight: 600; padding: 3px 8px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid #334155; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    h2 { font-size: 0.92rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+
+    .btn { background: #1f2937; color: var(--text); border: 1px solid #374151; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: all 0.15s ease; text-align: center; }
+    .btn:active { transform: scale(0.97); }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: white; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: white; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #111; }
+    .btn-blue { background: var(--blue); border-color: var(--blue); color: white; }
+    .btn-block { display: block; width: 100%; }
+
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px 10px; text-align: center; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+
+    /* SOS / Breathing Engine */
+    .sos-banner { background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(16, 185, 129, 0.08)); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 14px; padding: 16px; margin-bottom: 14px; text-align: center; }
+    .sos-timer { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.02em; margin: 8px 0; font-variant-numeric: tabular-nums; }
+    .breath-circle { width: 110px; height: 110px; border-radius: 50%; border: 3px solid var(--accent); margin: 12px auto; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: #a7f3d0; background: rgba(16, 185, 129, 0.06); transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1); }
+    .breath-circle.inhale { transform: scale(1.3); }
+    .breath-circle.hold { transform: scale(1.3); border-color: var(--warning); color: #fde68a; }
+    .breath-circle.exhale { transform: scale(0.9); border-color: var(--blue); color: #bfdbfe; }
+
+    /* Date & Context Bar */
+    .selector-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .input-field { background: #0b1120; border: 1px solid #283548; color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; width: 100%; outline: none; }
+    .input-field:focus { border-color: var(--blue); }
+
+    .tag-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
+    .tag-btn { background: #162032; border: 1px solid #243247; color: #cbd5e1; padding: 8px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 600; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .tag-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
+    .tag-btn.home.active { background: var(--purple); border-color: var(--purple); }
+
+    /* Log History */
+    .log-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1f2937; font-size: 0.82rem; }
+    .log-item:last-child { border-bottom: none; }
+    .log-pill { font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+    .log-pill.slip { background: var(--danger-dim); color: #fca5a5; }
+    .log-pill.resisted { background: var(--accent-dim); color: #86efac; }
+    .log-meta { display: flex; flex-direction: column; gap: 2px; }
+    .log-tag { font-size: 0.72rem; color: var(--text-muted); }
+
+    /* Bottom Navigation */
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #0c121e; border-top: 1px solid #1f2937; display: flex; justify-content: space-around; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); z-index: 50; }
+    .nav-item { color: var(--text-muted); font-size: 0.7rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; border: none; background: none; }
+    .nav-item.active { color: var(--accent); }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+<body>
 
-  <!-- Top Executive Header -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-          <i data-lucide="shield-check" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-sm tracking-wider uppercase text-slate-100">DeskGuard</span>
-            <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/30 text-emerald-400 font-semibold">Corporate Protocol</span>
-          </div>
-          <p class="text-xs text-slate-400">5-Day Office Harm Reduction & Vape Mastery</p>
-        </div>
-      </div>
-
-      <!-- Quick Action: Emergency SOS Button -->
-      <button onclick="switchTab('sos')" class="flex items-center gap-2 bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-medium text-xs md:text-sm px-3.5 py-2 rounded-lg shadow-lg shadow-rose-950/50 transition duration-150 border border-rose-400/20">
-        <i data-lucide="zap" class="w-4 h-4 animate-pulse"></i>
-        <span>Urge Breaker (SOS)</span>
-      </button>
+<div class="container">
+  <header>
+    <div class="brand">
+      <span>🛡️ DeskGuard</span>
+      <span class="badge" id="envBadge">Office + Home</span>
     </div>
+    <button class="btn" style="padding: 4px 10px; font-size: 0.75rem;" onclick="openBackupModal()">Sync / Data</button>
   </header>
 
-  <!-- Main View Container -->
-  <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 flex flex-col gap-6">
+  <!-- TAB 1: PROTOCOL & SOS -->
+  <section id="tab-tracker" class="tab-view active">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="streakDays">0</div>
+        <div class="stat-lbl">Clean Days</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="resistedCount">0</div>
+        <div class="stat-lbl">Resisted</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color: #fca5a5;" id="slipCount">0</div>
+        <div class="stat-lbl">Vape Hits</div>
+      </div>
+    </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="flex border-b border-slate-800 gap-1 md:gap-2 pb-px overflow-x-auto text-sm">
-      <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2.5 font-medium border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap">
-        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-        <span>Desk Dashboard</span>
-      </button>
-      <button onclick="switchTab('log')" id="tab-log" class="tab-btn px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
-        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-        <span>Log Event</span>
-      </button>
-      <button onclick="switchTab('sos')" id="tab-sos" class="tab-btn px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
-        <i data-lucide="life-buoy" class="w-4 h-4"></i>
-        <span>3-Min Urge Breaker</span>
-      </button>
-      <button onclick="switchTab('playbook')" id="tab-playbook" class="tab-btn px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
-        <i data-lucide="briefcase" class="w-4 h-4"></i>
-        <span>Office Playbook</span>
-      </button>
-    </nav>
-
-    <!-- TAB 1: DASHBOARD -->
-    <section id="view-dashboard" class="space-y-6">
+    <!-- SOS 3-Minute Urge Breaker -->
+    <div class="sos-banner">
+      <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #fca5a5; letter-spacing: 0.05em;">3-Minute Urge Interrupter</div>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">Nicotine rush lasts 30s. Craving peaks & dies in 180s.</p>
       
-      <!-- Key KPI Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <!-- Vape Free Streak -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm relative overflow-hidden">
-          <div class="absolute top-0 right-0 p-3 opacity-10 text-emerald-400">
-            <i data-lucide="award" class="w-14 h-14"></i>
-          </div>
-          <p class="text-xs uppercase tracking-wider text-slate-400 font-medium">Vape-Free Streak</p>
-          <div class="flex items-baseline gap-1 mt-1">
-            <span id="kpi-streak-days" class="text-2xl md:text-3xl font-extrabold text-emerald-400 font-mono">0</span>
-            <span class="text-xs text-slate-400">Days</span>
-          </div>
-          <div class="mt-2 text-[11px] text-slate-400 flex items-center gap-1">
-            <span id="kpi-streak-hours" class="font-mono text-emerald-300">0h 0m</span>
-            <span>since last slip</span>
-          </div>
-        </div>
+      <div id="sosTimerDisplay" class="sos-timer">03:00</div>
+      <div id="breathCircle" class="breath-circle">Ready</div>
+      <div id="breathCue" style="font-size: 0.82rem; font-weight: 600; color: #cbd5e1; height: 18px;">Tap start when craving hits</div>
 
-        <!-- Cravings Overcome -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm relative overflow-hidden">
-          <div class="absolute top-0 right-0 p-3 opacity-10 text-emerald-400">
-            <i data-lucide="shield" class="w-14 h-14"></i>
-          </div>
-          <p class="text-xs uppercase tracking-wider text-slate-400 font-medium">Urges Conquered</p>
-          <div class="flex items-baseline gap-1 mt-1">
-            <span id="kpi-urges-conquered" class="text-2xl md:text-3xl font-extrabold text-slate-100 font-mono">0</span>
-            <span class="text-xs text-slate-400">times</span>
-          </div>
-          <p class="mt-2 text-[11px] text-emerald-400/90 flex items-center gap-1">
-            <i data-lucide="check" class="w-3 h-3"></i> Resisted at work
-          </p>
-        </div>
-
-        <!-- Money Estimated Saved -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm relative overflow-hidden">
-          <div class="absolute top-0 right-0 p-3 opacity-10 text-indigo-400">
-            <i data-lucide="pound-sterling" class="w-14 h-14"></i>
-          </div>
-          <p class="text-xs uppercase tracking-wider text-slate-400 font-medium">Estimated Saved</p>
-          <div class="flex items-baseline gap-1 mt-1">
-            <span id="kpi-money-saved" class="text-2xl md:text-3xl font-extrabold text-indigo-400 font-mono">£0.00</span>
-          </div>
-          <p class="mt-2 text-[11px] text-slate-400">Vapes/pods avoided</p>
-        </div>
-
-        <!-- Resilience Rate -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm relative overflow-hidden">
-          <div class="absolute top-0 right-0 p-3 opacity-10 text-cyan-400">
-            <i data-lucide="trending-up" class="w-14 h-14"></i>
-          </div>
-          <p class="text-xs uppercase tracking-wider text-slate-400 font-medium">Resilience Rate</p>
-          <div class="flex items-baseline gap-1 mt-1">
-            <span id="kpi-resilience-rate" class="text-2xl md:text-3xl font-extrabold text-cyan-400 font-mono">100%</span>
-          </div>
-          <p class="mt-2 text-[11px] text-slate-400" id="kpi-total-logs">0 logged events</p>
-        </div>
+      <div style="display: flex; gap: 8px; margin-top: 14px;">
+        <button id="sosToggleBtn" class="btn btn-accent" style="flex: 2;" onclick="toggleSOS()">Start 3-Min Protocol</button>
+        <button class="btn" style="flex: 1;" onclick="resetSOS()">Reset</button>
       </div>
+    </div>
 
-      <!-- Center Banner: Real Reality Check -->
-      <div class="bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-md">
-        <div class="flex items-start gap-3">
-          <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
-            <i data-lucide="alert-circle" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h4 class="text-sm font-semibold text-slate-200">The 30-Second Reality Anchor</h4>
-            <p class="text-xs text-slate-400 mt-0.5">
-              The buzz lasts only <strong>30 seconds</strong> before evaporating, leaving you with dry mouth, accelerated heart rate, and deeper desk restlessness.
-            </p>
-          </div>
-        </div>
-        <button onclick="switchTab('sos')" class="self-start md:self-center text-xs font-medium text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-3 py-1.5 rounded-lg transition whitespace-nowrap">
-          Open Emergency Protocol →
-        </button>
-      </div>
-
-      <!-- Corporate Trigger Breakdown & Chart -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Breakdown Chart Card -->
-        <div class="md:col-span-1 bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wide flex items-center gap-2">
-              <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-400"></i>
-              Office Triggers
-            </h3>
-            <span class="text-[11px] text-slate-500 font-mono" id="trigger-total-count">0 recorded</span>
-          </div>
-
-          <div id="trigger-bars-container" class="space-y-3 my-auto">
-            <!-- Dynamically populated trigger distribution -->
-            <div class="text-center py-6 text-slate-500 text-xs">
-              No triggers logged yet. Log your first craving or urge.
-            </div>
-          </div>
-
-          <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] text-slate-400">
-            <span class="text-emerald-400 font-semibold">Tip:</span> Identify whether <em>Boredom</em> or <em>Coworkers</em> is your #1 vulnerability at the bank.
-          </div>
-        </div>
-
-        <!-- Recent Logs List -->
-        <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wide flex items-center gap-2">
-              <i data-lucide="list-checks" class="w-4 h-4 text-emerald-400"></i>
-              Recent Activity Stream
-            </h3>
-            <button onclick="switchTab('log')" class="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-medium">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Log Entry
-            </button>
-          </div>
-
-          <div id="logs-container" class="space-y-2 max-h-72 overflow-y-auto pr-1">
-            <!-- Dynamically populated list -->
-            <div class="text-center py-10 text-slate-500 text-xs">
-              No events recorded yet. When you resist a desk craving, log it here to reinforce your progress.
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: LOG CRAVING OR SLIP -->
-    <section id="view-log" class="hidden max-w-2xl mx-auto w-full space-y-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm">
-        <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
-          <i data-lucide="clipboard-edit" class="w-5 h-5 text-emerald-400"></i>
-          Log an Office Moment
-        </h3>
-        <p class="text-xs text-slate-400 mt-1">
-          Tracking the exact trigger and outcome builds subconscious conscious control over automated habit loops.
-        </p>
-
-        <form id="craving-form" onsubmit="handleLogSubmit(event)" class="mt-6 space-y-5">
-          <!-- Outcome Toggle -->
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">What happened?</label>
-            <div class="grid grid-cols-2 gap-3">
-              <label class="cursor-pointer">
-                <input type="radio" name="logType" value="resisted" checked class="peer sr-only" onchange="togglePuffInput(false)" />
-                <div class="p-3.5 rounded-lg border border-slate-700 bg-slate-800/60 peer-checked:border-emerald-500 peer-checked:bg-emerald-950/40 peer-checked:text-emerald-300 text-slate-300 flex items-center justify-center gap-2 text-sm font-medium transition">
-                  <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
-                  <span>Resisted Urge</span>
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="logType" value="slip" class="peer sr-only" onchange="togglePuffInput(true)" />
-                <div class="p-3.5 rounded-lg border border-slate-700 bg-slate-800/60 peer-checked:border-rose-500 peer-checked:bg-rose-950/40 peer-checked:text-rose-300 text-slate-300 flex items-center justify-center gap-2 text-sm font-medium transition">
-                  <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400"></i>
-                  <span>Vape Slip / Puff</span>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          <!-- Specific Trigger Selector -->
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Primary Office Trigger</label>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <label class="cursor-pointer">
-                <input type="radio" name="trigger" value="Boredom at Desk" checked class="peer sr-only" />
-                <div class="p-2.5 rounded-lg border border-slate-800 bg-slate-800/40 peer-checked:border-emerald-500 peer-checked:bg-emerald-950/30 peer-checked:text-emerald-300 text-slate-300 text-xs font-medium text-center transition">
-                  🥱 Boredom at Desk
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="trigger" value="Saw Colleagues Vaping" class="peer sr-only" />
-                <div class="p-2.5 rounded-lg border border-slate-800 bg-slate-800/40 peer-checked:border-emerald-500 peer-checked:bg-emerald-950/30 peer-checked:text-emerald-300 text-slate-300 text-xs font-medium text-center transition">
-                  👥 Saw Coworkers
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="trigger" value="After Meeting / Stress" class="peer sr-only" />
-                <div class="p-2.5 rounded-lg border border-slate-800 bg-slate-800/40 peer-checked:border-emerald-500 peer-checked:bg-emerald-950/30 peer-checked:text-emerald-300 text-slate-300 text-xs font-medium text-center transition">
-                  📊 Post-Meeting Stress
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="trigger" value="Coffee Break Cue" class="peer sr-only" />
-                <div class="p-2.5 rounded-lg border border-slate-800 bg-slate-800/40 peer-checked:border-emerald-500 peer-checked:bg-emerald-950/30 peer-checked:text-emerald-300 text-slate-300 text-xs font-medium text-center transition">
-                  ☕ Coffee Break
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="trigger" value="Morning Commute" class="peer sr-only" />
-                <div class="p-2.5 rounded-lg border border-slate-800 bg-slate-800/40 peer-checked:border-emerald-500 peer-checked:bg-emerald-950/30 peer-checked:text-emerald-300 text-slate-300 text-xs font-medium text-center transition">
-                  🚇 Morning Commute
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="trigger" value="End of Workday" class="peer sr-only" />
-                <div class="p-2.5 rounded-lg border border-slate-800 bg-slate-800/40 peer-checked:border-emerald-500 peer-checked:bg-emerald-950/30 peer-checked:text-emerald-300 text-slate-300 text-xs font-medium text-center transition">
-                  🏁 5 PM Wind-Down
-                </div>
-              </label>
-            </div>
-          </div>
-
-          <!-- Slip Intensity (only if slip selected) -->
-          <div id="puff-count-wrapper" class="hidden">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-rose-300 mb-1.5">How many puffs?</label>
-            <input type="number" id="input-puffs" min="1" max="50" value="3" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-rose-500 font-mono" />
-            <p class="text-[11px] text-slate-400 mt-1">Honesty is data. A slip does not define you—it marks an area to reinforce tomorrow.</p>
-          </div>
-
-          <!-- Notes / Action Taken -->
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Context or Replacement Used</label>
-            <input type="text" id="input-notes" placeholder="e.g. drank cold water, walked to 4th-floor stairs, chewed Fisherman's Friend" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-emerald-500 placeholder:text-slate-500" />
-          </div>
-
-          <!-- Submit Button -->
-          <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-medium text-sm transition shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2">
-            <i data-lucide="check-circle" class="w-4 h-4"></i>
-            <span>Commit Entry</span>
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- TAB 3: 3-MINUTE SOS URGE BREAKER -->
-    <section id="view-sos" class="hidden max-w-2xl mx-auto w-full space-y-6">
+    <!-- Quick Logging with Date & Home Behaviors -->
+    <div class="card">
+      <h2>📝 Event Logger (Past or Live)</h2>
       
-      <!-- Reality Header Warning -->
-      <div class="bg-rose-950/30 border border-rose-500/30 rounded-xl p-4 text-center">
-        <p class="text-xs uppercase font-mono text-rose-400 font-bold tracking-widest">Urge Intercept Protocol</p>
-        <h2 class="text-lg md:text-xl font-bold text-slate-100 mt-1">A Nicotine Craving Peaks and Dies in 180 Seconds</h2>
-        <p class="text-xs text-slate-300 mt-1 max-w-md mx-auto">
-          Your brain wants a 30-second spike. Don't negotiate. Complete this 3-minute timer and the neurochemical wave will subside.
-        </p>
-      </div>
-
-      <!-- Breathing Ring & Countdown Card -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center flex flex-col items-center justify-center relative overflow-hidden shadow-xl">
-        
-        <!-- Timer Display -->
-        <div class="mb-4">
-          <div id="sos-timer" class="text-5xl md:text-6xl font-extrabold font-mono text-emerald-400 tracking-wider">03:00</div>
-          <p id="sos-timer-label" class="text-xs font-mono uppercase text-slate-400 tracking-widest mt-1">Standby // Press Start</p>
+      <div class="selector-row">
+        <div>
+          <label style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px;">DATE</label>
+          <input type="date" id="eventDate" class="input-field">
         </div>
-
-        <!-- Guided Breath Circle Animation Container -->
-        <div class="relative w-52 h-52 flex items-center justify-center my-3">
-          <!-- Background pulsing ripples -->
-          <div id="breath-circle-outer" class="absolute inset-0 rounded-full bg-emerald-500/10 border border-emerald-500/20 transition-all duration-1000 scale-100"></div>
-          <div id="breath-circle-inner" class="w-36 h-36 rounded-full bg-emerald-500/20 border border-emerald-500/50 flex flex-col items-center justify-center text-center p-3 transition-all duration-1000 shadow-lg shadow-emerald-950/80">
-            <span id="breath-instruction" class="text-xs font-bold uppercase tracking-wider text-emerald-300">Prepare</span>
-            <span id="breath-counter" class="text-2xl font-mono font-bold text-white mt-0.5">4s</span>
-          </div>
-        </div>
-
-        <!-- Controls -->
-        <div class="flex items-center gap-3 mt-4">
-          <button id="btn-start-sos" onclick="toggleSOSTimer()" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-medium text-sm flex items-center gap-2 shadow-lg shadow-emerald-950 transition">
-            <i data-lucide="play" class="w-4 h-4"></i>
-            <span id="sos-btn-text">Start 3-Min Protocol</span>
-          </button>
-          <button onclick="resetSOSTimer()" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 text-sm font-medium border border-slate-700 transition">
-            Reset
-          </button>
-        </div>
-
-        <p class="text-[11px] text-slate-500 mt-4 max-w-sm">
-          <strong>Box Breathing:</strong> Inhale 4s &bull; Hold 4s &bull; Exhale 4s &bull; Hold 4s. Activates the parasympathetic vagus nerve to physically depress cortisol.
-        </p>
-      </div>
-
-      <!-- Quick Office Somatosensory Hacks (Immediate Physical Grounding) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
-          <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
-          Immediate Sensory Grounding for Bank Offices
-        </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="p-3 bg-slate-800/40 border border-slate-800 rounded-lg flex items-start gap-2.5">
-            <span class="text-lg">🧊</span>
-            <div>
-              <p class="font-semibold text-slate-200">The Kitchen Ice Shock</p>
-              <p class="text-slate-400 mt-0.5">Walk to the office kitchen, fill a glass with ice-cold water. Chug it slowly. The cold esophageal shock drops pulse rate instantly.</p>
-            </div>
-          </div>
-          <div class="p-3 bg-slate-800/40 border border-slate-800 rounded-lg flex items-start gap-2.5">
-            <span class="text-lg">🍬</span>
-            <div>
-              <p class="font-semibold text-slate-200">Trigeminal Nerve Sting</p>
-              <p class="text-slate-400 mt-0.5">Keep Fisherman’s Friend, strong menthol lozenges, or raw cinnamon gum in your desk drawer. The intense burn replicates the throat kick.</p>
-            </div>
-          </div>
-          <div class="p-3 bg-slate-800/40 border border-slate-800 rounded-lg flex items-start gap-2.5">
-            <span class="text-lg">🪜</span>
-            <div>
-              <p class="font-semibold text-slate-200">Emergency Stairwell Circuit</p>
-              <p class="text-slate-400 mt-0.5">Instead of following colleagues down to the smoking zone, hit the fire stairwell. Walk up 3 flights. Burns restlessness through pure quadricep output.</p>
-            </div>
-          </div>
-          <div class="p-3 bg-slate-800/40 border border-slate-800 rounded-lg flex items-start gap-2.5">
-            <span class="text-lg">✊</span>
-            <div>
-              <p class="font-semibold text-slate-200">Isometric Desk Clench</p>
-              <p class="text-slate-400 mt-0.5">Push your palms flat against the underside of your desk for 15 seconds. Tense your core, then release. Melts subconscious tension without anyone noticing.</p>
-            </div>
-          </div>
+        <div>
+          <label style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px;">ENVIRONMENT</label>
+          <select id="eventEnv" class="input-field" onchange="toggleContextTags()">
+            <option value="home">🏠 Home / Weekend</option>
+            <option value="office">🏢 Office / Workday</option>
+          </select>
         </div>
       </div>
-    </section>
 
-    <!-- TAB 4: OFFICE PROTOCOL PLAYBOOK -->
-    <section id="view-playbook" class="hidden max-w-3xl mx-auto w-full space-y-6">
-      
-      <div class="border-b border-slate-800 pb-4">
-        <h2 class="text-lg font-bold text-slate-100 flex items-center gap-2">
-          <i data-lucide="book-open" class="w-5 h-5 text-emerald-400"></i>
-          Corporate Field Manual: Banking & Office Life
-        </h2>
-        <p class="text-xs text-slate-400 mt-1">
-          Going 5 days a week in an office removes your autonomy over triggers. You are surrounded by screens, boredom intervals, and coworkers stepping out. Here are your fixed countermeasures:
-        </p>
+      <!-- Home Context Triggers -->
+      <div id="homeTagsGroup">
+        <div style="font-size: 0.72rem; color: #c4b5fd; font-weight: 700; margin-bottom: 6px; text-transform: uppercase;">Home / Free Time Triggers</div>
+        <div class="tag-grid">
+          <button class="tag-btn home" onclick="selectTag(this, 'Post-Gym Dopamine Drop')">🏋️ Post-Gym Wind Down</button>
+          <button class="tag-btn home" onclick="selectTag(this, 'Personal Projects / Desk')">💻 Deep Work / Project</button>
+          <button class="tag-btn home" onclick="selectTag(this, 'Hourly Pacing Outside')">🚪 Hourly Outdoor Walk</button>
+          <button class="tag-btn home" onclick="selectTag(this, 'Home Boredom / Free Day')">🛋️ Unstructured Time</button>
+        </div>
       </div>
 
-      <!-- Playbook 1: Social Cue Defense -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-        <div class="flex items-center gap-2 text-indigo-400">
-          <i data-lucide="users" class="w-5 h-5"></i>
-          <h3 class="font-bold text-sm text-slate-200 uppercase tracking-wide">Protocol 1: The Coworker Vape Group Defense</h3>
+      <!-- Office Context Triggers -->
+      <div id="officeTagsGroup" style="display: none;">
+        <div style="font-size: 0.72rem; color: #93c5fd; font-weight: 700; margin-bottom: 6px; text-transform: uppercase;">Corporate / Office Triggers</div>
+        <div class="tag-grid">
+          <button class="tag-btn" onclick="selectTag(this, 'Boredom at Bank Desk')">🥱 Desk Boredom</button>
+          <button class="tag-btn" onclick="selectTag(this, 'Saw Coworker Vaping')">👥 Social / Saw Colleague</button>
+          <button class="tag-btn" onclick="selectTag(this, 'Post-Meeting Stress')">📊 Post-Meeting Decomp</button>
+          <button class="tag-btn" onclick="selectTag(this, 'Coffee / Midday Slump')">☕ Coffee Break Cue</button>
         </div>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          At banks and trading floors, the "smoke/vape run" is often used as social currency or an excuse to gossip. Following them down will break your resolve because mirror neurons make resistance 10x harder.
-        </p>
-        <div class="bg-slate-950/60 rounded-lg p-3.5 border border-slate-800 text-xs space-y-2">
-          <p class="font-semibold text-slate-300 flex items-center gap-1.5">
-            <i data-lucide="message-square" class="w-3.5 h-3.5 text-emerald-400"></i>
-            Scripts for when colleagues ask: <em>"Heading downstairs for a puff?"</em>
-          </p>
-          <ul class="list-disc list-inside space-y-1.5 text-slate-400 pl-1">
-            <li><span class="text-slate-200">"Taking a breather upstairs today, catch you on the next one."</span> (Low friction, doesn't sound preachy).</li>
-            <li><span class="text-slate-200">"I'm giving my lungs a full break this month."</span> (Clear, direct, sets a hard public boundary).</li>
-            <li><span class="text-slate-200">"Grabbing an iced sparkling water from the cafe, I'll walk with you partway."</span> (Keeps the social connection without standing in the cloud).</li>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+        <button class="btn btn-accent" onclick="recordEvent('resisted')">🛡️ Resisted Urge</button>
+        <button class="btn btn-danger" onclick="recordEvent('slip')">⚠️ Had Puffs (Slip)</button>
+      </div>
+    </div>
+
+    <!-- Recent Logs -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <h2>Activity History</h2>
+        <span style="font-size: 0.72rem; color: var(--text-muted);" id="historyCount">0 entries</span>
+      </div>
+      <div id="logList">
+        <div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 12px 0;">No events logged yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: OFFICE & HOME STRATEGY PLAYBOOK -->
+  <section id="tab-playbook" class="tab-view">
+    <div class="card">
+      <h2 style="color: #c4b5fd;">🏠 Home & Weekend Defense Protocol</h2>
+      <div style="font-size: 0.82rem; line-height: 1.5; color: #e2e8f0; display: flex; flex-direction: column; gap: 10px;">
+        <div>
+          <strong style="color: var(--accent);">The Post-Gym Reflex:</strong> After working out, your nervous system is in an open dopamine window. Do not reward physical training with synthetic lung irritation. Have a 500ml ice-cold water bottle and high-protein meal ready immediately upon returning home.
+        </div>
+        <div>
+          <strong style="color: #38bdf8;">The "Hourly Outdoor Pacing" Loop:</strong> When working on personal projects, the brain craves cognitive disengagement every 50–60 minutes.
+          <ul style="margin-left: 18px; margin-top: 4px; color: var(--text-muted);">
+            <li>Go outside on the balcony or street without taking anything in your pockets.</li>
+            <li>Take 5 deep nasal physiological sighs (double inhale, long slow exhale).</li>
+            <li>Pop strong sugar-free menthol gum or a slice of fresh raw ginger for the physical oral kick.</li>
           </ul>
         </div>
-      </div>
-
-      <!-- Playbook 2: Boredom at the Desk -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-        <div class="flex items-center gap-2 text-amber-400">
-          <i data-lucide="coffee" class="w-5 h-5"></i>
-          <h3 class="font-bold text-sm text-slate-200 uppercase tracking-wide">Protocol 2: The Boredom & Staring-at-Spreadsheets Circuit</h3>
-        </div>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          Between 2:00 PM and 4:00 PM, mental fatigue peaks. Overthinkers vape not because they need nicotine, but because their brain is begging for a dopamine bump or a reason to look away from Excel/Bloomberg.
-        </p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div class="p-3 bg-slate-950/50 border border-slate-800 rounded-lg">
-            <p class="font-semibold text-emerald-400">1. Bottle with Straw</p>
-            <p class="text-slate-400 mt-1">Use a water bottle with a bite-valve or straw. The hand-to-mouth sucking reflex satisfies 60% of the oral urge with zero chemical burden.</p>
-          </div>
-          <div class="p-3 bg-slate-950/50 border border-slate-800 rounded-lg">
-            <p class="font-semibold text-emerald-400">2. Desk Fidget / Grip</p>
-            <p class="text-slate-400 mt-1">Keep a heavy brass pen, metal coin, or 50lb grip strengthener in your drawer. Channel physical restlessness into grip work.</p>
-          </div>
-          <div class="p-3 bg-slate-950/50 border border-slate-800 rounded-lg">
-            <p class="font-semibold text-emerald-400">3. The 5-Minute Floor Walk</p>
-            <p class="text-slate-400 mt-1">When bored, stand up immediately and walk to a water cooler on a different floor. Novel visual stimuli reset dopamine without drugs.</p>
-          </div>
+        <div>
+          <strong style="color: #fca5a5;">Clear Device Friction:</strong> Never leave a vape on your personal workstation or near the exit door. If you must have friction, lock it out of sight.
         </div>
       </div>
-
-      <!-- Playbook 3: Zero-Access Rule -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-        <div class="flex items-center gap-2 text-rose-400">
-          <i data-lucide="lock" class="w-5 h-5"></i>
-          <h3 class="font-bold text-sm text-slate-200 uppercase tracking-wide">Protocol 3: The Zero-Device Office Rule</h3>
-        </div>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          If a vape is in your jacket pocket or backpack under your desk, your willpower will slowly erode over an 8-hour shift. 
-        </p>
-        <div class="p-3.5 bg-rose-950/20 border border-rose-500/20 rounded-lg text-xs text-slate-300 space-y-1">
-          <p class="font-semibold text-rose-300">The Commute Boundary:</p>
-          <p class="text-slate-400">
-            Never bring a vape inside the bank building. If you don't have it on you, a craving cannot turn into a slip without walking to a store, spending £8, and waiting in line. That friction is your ultimate armor.
-          </p>
-        </div>
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- Sticky Quick Action Floating Bar on Mobile -->
-  <div class="sm:hidden fixed bottom-3 left-4 right-4 z-30">
-    <div class="bg-slate-900/95 border border-slate-800 backdrop-blur rounded-xl p-2 flex items-center justify-between shadow-2xl">
-      <button onclick="switchTab('sos')" class="flex-1 py-2 rounded-lg bg-rose-600/90 text-white text-xs font-semibold flex items-center justify-center gap-1.5 mr-2">
-        <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-        <span>3-Min SOS</span>
-      </button>
-      <button onclick="switchTab('log')" class="flex-1 py-2 rounded-lg bg-emerald-600/90 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
-        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-        <span>Log Craving</span>
-      </button>
     </div>
-  </div>
 
-  <!-- Notification Toast -->
-  <div id="toast" class="fixed top-20 right-4 z-50 transform translate-y-[-150%] opacity-0 transition-all duration-300 bg-slate-850 border border-slate-700 text-white text-xs px-4 py-3 rounded-lg shadow-xl flex items-center gap-2">
-    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400" id="toast-icon"></i>
-    <span id="toast-msg">Action recorded.</span>
-  </div>
+    <div class="card">
+      <h2 style="color: #93c5fd;">🏢 5-Day Banking Floor Defense</h2>
+      <div style="font-size: 0.82rem; line-height: 1.5; color: #e2e8f0; display: flex; flex-direction: column; gap: 10px;">
+        <div>
+          <strong style="color: var(--accent);">Boredom Pivot:</strong> Open a browser tab with market tickers, read a technical whitepaper, or stand up to refill cold water instead of lingering in your chair.
+        </div>
+        <div>
+          <strong style="color: #f59e0b;">Smoking Group Refusal Script:</strong> When colleagues invite you outside for a vape break:
+          <blockquote style="margin: 6px 0; padding: 6px 10px; background: #162032; border-left: 3px solid var(--blue); font-style: italic; color: #cbd5e1;">
+            "Catch you on the next one, powering through this file right now."
+          </blockquote>
+        </div>
+        <div>
+          <strong style="color: #38bdf8;">Sensory Desk Replacement:</strong> Keep high-strength Fisherman's Friend lozenges or cinnamon gum in your desk drawer. The trigeminal sting matches the throat sensation.
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
 
-  <script>
-    // State management backed by localStorage
-    const STORAGE_KEY = 'deskguard_vape_tracker_data_v1';
+<!-- Bottom Navigation -->
+<nav class="nav-bar">
+  <button class="nav-item active" onclick="switchTab('tab-tracker', this)">
+    <span style="font-size: 1.2rem;">⏱️</span>
+    <span>Tracker & SOS</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('tab-playbook', this)">
+    <span style="font-size: 1.2rem;">📖</span>
+    <span>Playbook</span>
+  </button>
+</nav>
 
-    let appData = {
-      startDate: new Date().toISOString(),
-      lastSlipDate: new Date().toISOString(),
-      logs: [],
-      streakHours: 0
+<script>
+  // State Initialization
+  const defaultState = {
+    logs: [],
+    lastCleanDate: new Date().toISOString().split('T')[0],
+    streak: 0
+  };
+
+  let appState = JSON.parse(localStorage.getItem('deskguard_data') || 'null') || defaultState;
+  let activeTag = 'Post-Gym Dopamine Drop';
+  let sosTimer = null;
+  let sosTimeLeft = 180;
+  let breathPhaseTimer = null;
+
+  // Initialize
+  document.addEventListener('DOMContentLoaded', () => {
+    // Set default date input to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('eventDate').value = today;
+    document.getElementById('eventDate').max = today;
+    updateUI();
+  });
+
+  function saveState() {
+    localStorage.setItem('deskguard_data', JSON.stringify(appState));
+    updateUI();
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleContextTags() {
+    const env = document.getElementById('eventEnv').value;
+    const homeGroup = document.getElementById('homeTagsGroup');
+    const officeGroup = document.getElementById('officeTagsGroup');
+    const badge = document.getElementById('envBadge');
+
+    if (env === 'home') {
+      homeGroup.style.display = 'block';
+      officeGroup.style.display = 'none';
+      badge.textContent = 'Home Mode';
+      badge.style.color = '#c4b5fd';
+      activeTag = 'Post-Gym Dopamine Drop';
+    } else {
+      homeGroup.style.display = 'none';
+      officeGroup.style.display = 'block';
+      badge.textContent = 'Office Mode';
+      badge.style.color = '#38bdf8';
+      activeTag = 'Boredom at Bank Desk';
+    }
+
+    // Reset active buttons visually
+    document.querySelectorAll('.tag-btn').forEach(btn => btn.classList.remove('active'));
+  }
+
+  function selectTag(btn, tag) {
+    document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTag = tag;
+  }
+
+  function recordEvent(type) {
+    const chosenDate = document.getElementById('eventDate').value || new Date().toISOString().split('T')[0];
+    const env = document.getElementById('eventEnv').value;
+
+    const newEntry = {
+      id: Date.now(),
+      type: type, // 'resisted' or 'slip'
+      date: chosenDate,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      environment: env,
+      tag: activeTag
     };
 
-    function loadData() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          appData = JSON.parse(saved);
-        } else {
-          // Initialize with clean state
-          appData.lastSlipDate = new Date().toISOString();
-          saveData();
-        }
-      } catch (e) {
-        console.error('Error loading data', e);
+    appState.logs.unshift(newEntry);
+
+    // Calculate streak
+    recomputeStats();
+    saveState();
+  }
+
+  function recomputeStats() {
+    const slips = appState.logs.filter(l => l.type === 'slip');
+    const resisted = appState.logs.filter(l => l.type === 'resisted');
+
+    document.getElementById('slipCount').textContent = slips.length;
+    document.getElementById('resistedCount').textContent = resisted.length;
+
+    // Check last slip date for streak calculation
+    if (slips.length === 0) {
+      document.getElementById('streakDays').textContent = '5+';
+    } else {
+      const dates = slips.map(s => new Date(s.date).getTime()).sort((a,b) => b - a);
+      const lastSlipTime = dates[0];
+      const diffDays = Math.floor((Date.now() - lastSlipTime) / (1000 * 60 * 60 * 24));
+      document.getElementById('streakDays').textContent = Math.max(0, diffDays);
+    }
+  }
+
+  function updateUI() {
+    recomputeStats();
+
+    // Render Logs
+    const logList = document.getElementById('logList');
+    document.getElementById('historyCount').textContent = `${appState.logs.length} logged`;
+
+    if (appState.logs.length === 0) {
+      logList.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 12px 0;">No events logged yet.</div>`;
+      return;
+    }
+
+    logList.innerHTML = appState.logs.slice(0, 10).map(item => `
+      <div class="log-item">
+        <div class="log-meta">
+          <span style="font-weight: 700; color: #f1f5f9;">${item.tag}</span>
+          <span class="log-tag">${item.date} • ${item.time} (${item.environment === 'home' ? '🏠 Home' : '🏢 Bank'})</span>
+        </div>
+        <span class="log-pill ${item.type}">${item.type === 'resisted' ? 'Resisted' : 'Vape Slip'}</span>
+      </div>
+    `).join('');
+  }
+
+  // 3-Minute Breathing SOS Engine
+  function toggleSOS() {
+    const btn = document.getElementById('sosToggleBtn');
+    if (sosTimer) {
+      resetSOS();
+    } else {
+      btn.textContent = 'Pause SOS';
+      btn.classList.replace('btn-accent', 'btn-warning');
+      startSOS();
+    }
+  }
+
+  function startSOS() {
+    runBreathingCycles();
+    sosTimer = setInterval(() => {
+      sosTimeLeft--;
+      const mins = String(Math.floor(sosTimeLeft / 60)).padStart(2, '0');
+      const secs = String(sosTimeLeft % 60).padStart(2, '0');
+      document.getElementById('sosTimerDisplay').textContent = `${mins}:${secs}`;
+
+      if (sosTimeLeft <= 0) {
+        clearInterval(sosTimer);
+        clearInterval(breathPhaseTimer);
+        sosTimer = null;
+        document.getElementById('breathCue').textContent = 'Urge Neutralized. Well Done.';
+        document.getElementById('breathCircle').className = 'breath-circle';
+        document.getElementById('breathCircle').textContent = 'Clear';
+        recordEvent('resisted');
+        alert("3 minutes complete! The acute neurochemical craving window has passed.");
+        resetSOS();
       }
-    }
+    }, 1000);
+  }
 
-    function saveData() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      } catch (e) {
-        console.error('Error saving data', e);
-      }
-    }
+  function runBreathingCycles() {
+    const circle = document.getElementById('breathCircle');
+    const cue = document.getElementById('breathCue');
 
-    // UI Tab Navigation
-    function switchTab(tabId) {
-      const views = ['dashboard', 'log', 'sos', 'playbook'];
-      views.forEach(v => {
-        const el = document.getElementById(`view-${v}`);
-        const btn = document.getElementById(`tab-${v}`);
-        if (v === tabId) {
-          el.classList.remove('hidden');
-          btn.className = 'tab-btn px-4 py-2.5 font-medium border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap';
-        } else {
-          el.classList.add('hidden');
-          btn.className = 'tab-btn px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap';
-        }
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // Toggle puff count on slip selection
-    function togglePuffInput(isSlip) {
-      const wrapper = document.getElementById('puff-count-wrapper');
-      if (isSlip) {
-        wrapper.classList.remove('hidden');
-      } else {
-        wrapper.classList.add('hidden');
-      }
-    }
-
-    // Form submission
-    function handleLogSubmit(e) {
-      e.preventDefault();
-      const form = e.target;
-      const type = form.logType.value; // 'resisted' or 'slip'
-      const trigger = form.trigger.value;
-      const notes = document.getElementById('input-notes').value.trim();
-      const puffs = type === 'slip' ? parseInt(document.getElementById('input-puffs').value || 3) : 0;
-
-      const newEntry = {
-        id: Date.now(),
-        timestamp: new Date().toISOString(),
-        type: type,
-        trigger: trigger,
-        notes: notes,
-        puffs: puffs
-      };
-
-      if (type === 'slip') {
-        appData.lastSlipDate = new Date().toISOString();
-      }
-
-      appData.logs.unshift(newEntry);
-      saveData();
-      updateDashboard();
-
-      // Reset form fields
-      document.getElementById('input-notes').value = '';
-      form.logType.value = 'resisted';
-      togglePuffInput(false);
-
-      showToast(type === 'resisted' ? 'Urge conquered! Progress logged.' : 'Slip logged. Reset and recommit.', type);
-      switchTab('dashboard');
-    }
-
-    // Render Dashboard KPIs & Lists
-    function updateDashboard() {
-      // 1. Calculate streak
-      const lastSlip = new Date(appData.lastSlipDate || appData.startDate);
-      const now = new Date();
-      const diffMs = Math.max(0, now - lastSlip);
-      const totalMinutes = Math.floor(diffMs / (1000 * 60));
-      const totalHours = Math.floor(totalMinutes / 60);
-      const totalDays = Math.floor(totalHours / 24);
-      const remHours = totalHours % 24;
-
-      document.getElementById('kpi-streak-days').textContent = totalDays;
-      document.getElementById('kpi-streak-hours').textContent = `${remHours}h ${totalMinutes % 60}m`;
-
-      // 2. Counts
-      const resistedCount = appData.logs.filter(l => l.type === 'resisted').length;
-      const slipCount = appData.logs.filter(l => l.type === 'slip').length;
-      const totalLogs = appData.logs.length;
-
-      document.getElementById('kpi-urges-conquered').textContent = resistedCount;
-      document.getElementById('kpi-total-logs').textContent = `${totalLogs} logged events`;
-
-      // Resilience Rate
-      const rate = totalLogs > 0 ? Math.round((resistedCount / totalLogs) * 100) : 100;
-      document.getElementById('kpi-resilience-rate').textContent = `${rate}%`;
-
-      // Estimated money saved based on avoided consumption
-      // Say ~£8.00 per disposable vape pod (approx 600 puffs or ~3 days of heavy use)
-      const daysClean = totalDays + (totalHours / 24);
-      const moneySaved = Math.max(0, daysClean * 2.70 + (resistedCount * 0.50));
-      document.getElementById('kpi-money-saved').textContent = `£${moneySaved.toFixed(2)}`;
-
-      // 3. Render Trigger Bars
-      renderTriggers();
-
-      // 4. Render Logs Stream
-      renderLogs();
-
-      // Re-initialize lucide icons
-      if (window.lucide) {
-        lucide.createIcons();
-      }
-    }
-
-    function renderTriggers() {
-      const container = document.getElementById('trigger-bars-container');
-      const totalCountEl = document.getElementById('trigger-total-count');
-
-      if (!appData.logs.length) {
-        container.innerHTML = '<div class="text-center py-6 text-slate-500 text-xs">No triggers logged yet. Log an event to identify office risk factors.</div>';
-        totalCountEl.textContent = '0 recorded';
-        return;
-      }
-
-      totalCountEl.textContent = `${appData.logs.length} recorded`;
-
-      // Tally triggers
-      const counts = {};
-      appData.logs.forEach(l => {
-        counts[l.trigger] = (counts[l.trigger] || 0) + 1;
-      });
-
-      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-      const maxCount = sorted[0][1];
-
-      let html = '';
-      sorted.forEach(([trigger, count]) => {
-        const pct = Math.round((count / appData.logs.length) * 100);
-        html += `
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-300 font-medium">${trigger}</span>
-              <span class="text-slate-400 font-mono">${count} (${pct}%)</span>
-            </div>
-            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-              <div class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        `;
-      });
-      container.innerHTML = html;
-    }
-
-    function renderLogs() {
-      const container = document.getElementById('logs-container');
-      if (!appData.logs.length) {
-        container.innerHTML = '<div class="text-center py-10 text-slate-500 text-xs">No events logged yet. Use the Log tab whenever an urge appears.</div>';
-        return;
-      }
-
-      let html = '';
-      appData.logs.slice(0, 15).forEach(l => {
-        const dateObj = new Date(l.timestamp);
-        const timeStr = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const dateStr = dateObj.toLocaleDateString([], { month: 'short', day: 'numeric' });
-        const isResisted = l.type === 'resisted';
-
-        html += `
-          <div class="p-3 bg-slate-850/60 border border-slate-800 rounded-lg flex items-start justify-between gap-3 text-xs">
-            <div class="flex items-start gap-2.5">
-              <div class="p-1.5 rounded-md ${isResisted ? 'bg-emerald-950 border border-emerald-500/30 text-emerald-400' : 'bg-rose-950 border border-rose-500/30 text-rose-400'} shrink-0 mt-0.5">
-                <i data-lucide="${isResisted ? 'shield-check' : 'alert-circle'}" class="w-4 h-4"></i>
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-semibold text-slate-200">${l.trigger}</span>
-                  <span class="text-[10px] uppercase font-mono px-1.5 py-0.2 rounded ${isResisted ? 'bg-emerald-900/40 text-emerald-300' : 'bg-rose-900/40 text-rose-300'}">
-                    ${isResisted ? 'Resisted' : `Slip (${l.puffs} puffs)`}
-                  </span>
-                </div>
-                ${l.notes ? `<p class="text-slate-400 text-[11px] mt-0.5 italic">"${escapeHtml(l.notes)}"</p>` : ''}
-              </div>
-            </div>
-            <div class="text-right text-[11px] text-slate-500 font-mono whitespace-nowrap">
-              <div>${timeStr}</div>
-              <div class="text-[10px] text-slate-600">${dateStr}</div>
-            </div>
-          </div>
-        `;
-      });
-
-      container.innerHTML = html;
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    // 3-Minute Urge Breaker & Box Breathing Logic
-    let sosTotalSeconds = 180;
-    let sosRemaining = 180;
-    let sosTimerInterval = null;
-    let breathInterval = null;
-    let breathPhase = 0; // 0: Inhale, 1: Hold, 2: Exhale, 3: Hold
-    let breathCount = 4;
-
-    const breathCycle = [
-      { text: 'Inhale Slowly', count: 4, scale: 'scale-110', bg: 'bg-emerald-500/30' },
-      { text: 'Hold Breath', count: 4, scale: 'scale-110', bg: 'bg-indigo-500/30' },
-      { text: 'Exhale Smoothly', count: 4, scale: 'scale-90', bg: 'bg-slate-700/30' },
-      { text: 'Hold Empty', count: 4, scale: 'scale-90', bg: 'bg-slate-800/30' }
-    ];
-
-    function toggleSOSTimer() {
-      if (sosTimerInterval) {
-        pauseSOSTimer();
-      } else {
-        startSOSTimer();
-      }
-    }
-
-    function startSOSTimer() {
-      const btnText = document.getElementById('sos-btn-text');
-      const startBtn = document.getElementById('btn-start-sos');
-      btnText.textContent = 'Pause Timer';
-      startBtn.classList.replace('bg-emerald-600', 'bg-amber-600');
-      startBtn.classList.replace('hover:bg-emerald-500', 'hover:bg-amber-500');
-
-      document.getElementById('sos-timer-label').textContent = 'Protocol Active // Ground Yourself';
-
-      sosTimerInterval = setInterval(() => {
-        if (sosRemaining > 0) {
-          sosRemaining--;
-          updateSOSTimerDisplay();
-        } else {
-          completeSOS();
-        }
-      }, 1000);
-
-      // Start breath cycle
-      startBreathingEngine();
-    }
-
-    function pauseSOSTimer() {
-      clearInterval(sosTimerInterval);
-      clearInterval(breathInterval);
-      sosTimerInterval = null;
-      breathInterval = null;
-
-      const btnText = document.getElementById('sos-btn-text');
-      const startBtn = document.getElementById('btn-start-sos');
-      btnText.textContent = 'Resume Protocol';
-      startBtn.classList.replace('bg-amber-600', 'bg-emerald-600');
-      startBtn.classList.replace('hover:bg-amber-500', 'hover:bg-emerald-500');
-      document.getElementById('sos-timer-label').textContent = 'Paused // Keep Composure';
-    }
-
-    function resetSOSTimer() {
-      clearInterval(sosTimerInterval);
-      clearInterval(breathInterval);
-      sosTimerInterval = null;
-      breathInterval = null;
-
-      sosRemaining = 180;
-      breathPhase = 0;
-      breathCount = 4;
-      updateSOSTimerDisplay();
-
-      const btnText = document.getElementById('sos-btn-text');
-      const startBtn = document.getElementById('btn-start-sos');
-      btnText.textContent = 'Start 3-Min Protocol';
-      startBtn.classList.replace('bg-amber-600', 'bg-emerald-600');
-      startBtn.classList.replace('hover:bg-amber-500', 'hover:bg-emerald-500');
-
-      document.getElementById('sos-timer-label').textContent = 'Standby // Press Start';
-      document.getElementById('breath-instruction').textContent = 'Prepare';
-      document.getElementById('breath-counter').textContent = '4s';
-
-      const inner = document.getElementById('breath-circle-inner');
-      inner.className = 'w-36 h-36 rounded-full bg-emerald-500/20 border border-emerald-500/50 flex flex-col items-center justify-center text-center p-3 transition-all duration-1000 shadow-lg shadow-emerald-950/80';
-    }
-
-    function updateSOSTimerDisplay() {
-      const mins = Math.floor(sosRemaining / 60);
-      const secs = sosRemaining % 60;
-      document.getElementById('sos-timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-    }
-
-    function startBreathingEngine() {
-      breathCount = breathCycle[breathPhase].count;
-      updateBreathUI();
-
-      breathInterval = setInterval(() => {
-        breathCount--;
-        if (breathCount <= 0) {
-          breathPhase = (breathPhase + 1) % breathCycle.length;
-          breathCount = breathCycle[breathPhase].count;
-        }
-        updateBreathUI();
-      }, 1000);
-    }
-
-    function updateBreathUI() {
-      const step = breathCycle[breathPhase];
-      document.getElementById('breath-instruction').textContent = step.text;
-      document.getElementById('breath-counter').textContent = `${breathCount}s`;
-
-      const inner = document.getElementById('breath-circle-inner');
-      inner.style.transform = step.scale === 'scale-110' ? 'scale(1.15)' : 'scale(0.88)';
-    }
-
-    function completeSOS() {
-      resetSOSTimer();
-      // Auto-log resisted urge
-      const newEntry = {
-        id: Date.now(),
-        timestamp: new Date().toISOString(),
-        type: 'resisted',
-        trigger: 'Boredom at Desk',
-        notes: 'Completed 3-minute SOS Box Breathing reset',
-        puffs: 0
-      };
-      appData.logs.unshift(newEntry);
-      saveData();
-      updateDashboard();
-      showToast('3-Minute Urge Defeated! Logged to dashboard.', 'resisted');
-      switchTab('dashboard');
-    }
-
-    // Toast notification
-    function showToast(msg, type = 'resisted') {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-msg');
-      const toastIcon = document.getElementById('toast-icon');
-
-      toastMsg.textContent = msg;
-      if (type === 'resisted') {
-        toastIcon.setAttribute('data-lucide', 'check-circle');
-        toastIcon.className = 'w-4 h-4 text-emerald-400';
-      } else {
-        toastIcon.setAttribute('data-lucide', 'alert-triangle');
-        toastIcon.className = 'w-4 h-4 text-rose-400';
-      }
-
-      if (window.lucide) lucide.createIcons();
-
-      toast.classList.remove('translate-y-[-150%]', 'opacity-0');
-      toast.classList.add('translate-y-0', 'opacity-100');
+    const cycle = () => {
+      // Inhale 4s
+      circle.className = 'breath-circle inhale';
+      circle.textContent = 'Inhale';
+      cue.textContent = 'Breathe in slowly through the nose (4s)...';
 
       setTimeout(() => {
-        toast.classList.add('translate-y-[-150%]', 'opacity-0');
-        toast.classList.remove('translate-y-0', 'opacity-100');
-      }, 3500);
-    }
+        if (!sosTimer) return;
+        // Hold 4s
+        circle.className = 'breath-circle hold';
+        circle.textContent = 'Hold';
+        cue.textContent = 'Hold breath, relaxing shoulders (4s)...';
 
-    // App Initialization
-    window.addEventListener('DOMContentLoaded', () => {
-      loadData();
-      updateDashboard();
-      if (window.lucide) {
-        lucide.createIcons();
+        setTimeout(() => {
+          if (!sosTimer) return;
+          // Exhale 4s
+          circle.className = 'breath-circle exhale';
+          circle.textContent = 'Exhale';
+          cue.textContent = 'Slow mouth release, lowering heart rate (4s)...';
+        }, 4000);
+      }, 4000);
+    };
+
+    cycle();
+    breathPhaseTimer = setInterval(cycle, 12000);
+  }
+
+  function resetSOS() {
+    clearInterval(sosTimer);
+    clearInterval(breathPhaseTimer);
+    sosTimer = null;
+    sosTimeLeft = 180;
+    document.getElementById('sosTimerDisplay').textContent = '03:00';
+    document.getElementById('sosToggleBtn').textContent = 'Start 3-Min Protocol';
+    document.getElementById('sosToggleBtn').className = 'btn btn-accent';
+    document.getElementById('breathCircle').className = 'breath-circle';
+    document.getElementById('breathCircle').textContent = 'Ready';
+    document.getElementById('breathCue').textContent = 'Tap start when craving hits';
+  }
+
+  // Backup / Restore Modal Helper
+  function openBackupModal() {
+    const action = prompt("Type 'export' to copy all your data, or 'import' to paste saved data:");
+    if (action === 'export') {
+      const dataStr = JSON.stringify(appState);
+      navigator.clipboard.writeText(dataStr).then(() => {
+        alert("Saved! Data copied to your clipboard. Paste it into your Notes app for backup.");
+      });
+    } else if (action === 'import') {
+      const dataStr = prompt("Paste your exported JSON data string here:");
+      if (dataStr) {
+        try {
+          appState = JSON.parse(dataStr);
+          saveState();
+          alert("Data restored successfully!");
+        } catch(e) {
+          alert("Invalid data format.");
+        }
       }
-
-      // Interval to keep live counter fresh every minute
-      setInterval(() => {
-        updateDashboard();
-      }, 60000);
-    });
-  </script>
+    }
+  }
+</script>
 </body>
 </html>
